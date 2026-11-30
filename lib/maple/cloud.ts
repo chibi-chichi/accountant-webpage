@@ -91,6 +91,31 @@ const transactionRecord = (userId:string,r:Transaction)=>({
 export async function saveMapleTransactions(next:Transaction[], old?:Transaction) {
   const userId=await getMapleUser();const client=db();
   if(next.some(r=>r.currency!=="meso"||r.category==="exchange"||r.category==="cash"||!uuidPattern.test(r.id)||!!r.linkedId&&!uuidPattern.test(r.linkedId)))throw new Error("지원하지 않는 거래 데이터 또는 ID입니다.");
+  // Editing a single ordinary transaction should UPDATE the existing row,
+  // not INSERT a second transaction followed by a separate DELETE.
+  // This preserves the original ID and avoids double-counting on failed deletes.
+  if (old && !old.linkedId && next.length === 1 && !next[0].linkedId) {
+    const updated = next[0];
+    const { data, error } = await client.from("maple_transactions")
+      .update({
+        transaction_date: updated.date,
+        direction: updated.direction,
+        category: updated.category,
+        name: updated.name,
+        memo: updated.memo,
+        amount: updated.amount,
+        linked_id: null,
+      })
+      .eq("id", old.id)
+      .eq("user_id", userId)
+      .select("id");
+    assert(error);
+    if (!data || data.length !== 1) {
+      throw new Error("수정 대상 거래를 찾지 못했습니다. 다시 불러온 뒤 시도해 주세요.");
+    }
+    return;
+  }
+  // Boss batch edits still replace multiple rows using the existing flow.
   const {error:insertError}=await client.from("maple_transactions").insert(next.map(r=>transactionRecord(userId,r)));
   assert(insertError);
   if(old) {

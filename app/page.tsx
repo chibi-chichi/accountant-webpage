@@ -53,19 +53,27 @@ export default function HomePage() {
   }, []);
 
   async function signIn() {
-    setError(null);
-    setWorking(true);
-    const { error: signInError } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback?next=/` },
-    });
+  setError(null);
+  setWorking(true);
+
+  try {
+    const { error: signInError } =
+      await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+
     if (signInError) {
+      console.error("Google login error:", signInError.message);
       setError(signInError.message);
       setWorking(false);
     }
-    // On success the browser navigates to Google and back through the auth callback.
-  }
-
+  } catch (err) {
+    console.error("Unexpected login error:", err);
+  }}
+  
   async function signOut() {
     setError(null);
     setWorking(true);
@@ -188,3 +196,4 @@ export default function HomePage() {
     </div>
   );
 }
+

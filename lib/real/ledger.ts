@@ -43,7 +43,11 @@ export function changeFor(entry:Entry,accountId:string) {
   if(entry.account_id!==accountId) return 0;
   if(entry.kind==="income") return entry.amount_minor;
   if(entry.kind==="expense") return -entry.amount_minor;
-  return entry.debt_action==="borrow" || entry.debt_action==="collect_lend" ? entry.amount_minor : -entry.amount_minor;
+  // In this ledger, debt creation represents a negative account balance adjustment.
+  // Debt repayments and collections reverse the corresponding signed entry.
+  if (entry.debt_action === "borrow" || entry.debt_action === "lend") return -entry.amount_minor;
+  if (entry.debt_action === "repay_borrow" || entry.debt_action === "collect_lend") return entry.amount_minor;
+  return 0;
 }
 export function accountBalance(account:Account,entries:Entry[]) {
   return account.opening_minor + entries.reduce((sum,e)=>sum+changeFor(e,account.id),0);

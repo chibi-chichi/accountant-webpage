@@ -55,15 +55,13 @@ export default function HomePage() {
   async function signIn() {
     setError(null);
     setWorking(true);
-    const { error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: {
-      redirectTo: `${window.location.origin}/auth/callback`,
-    },
-  });
-
-    if (error) {
-      console.error("Google login error:", error.message);
+    const { error: signInError } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/auth/callback?next=/` },
+    });
+    if (signInError) {
+      setError(signInError.message);
+      setWorking(false);
     }
     // On success the browser navigates to Google and back through the auth callback.
   }
@@ -129,7 +127,7 @@ export default function HomePage() {
               <h2 id="workspace-heading" className="text-2xl font-extrabold tracking-tight">내 가계부</h2>
               <p className="mt-1 text-sm text-slate-500">가계부를 선택하면 상세 대시보드로 이동해요.</p>
             </div>
-            <span className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-500 ring-1 ring-slate-200">1개 사용 가능</span>
+            <span className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-500 ring-1 ring-slate-200">2개 사용 가능</span>
           </div>
 
           <div className="grid gap-5 md:grid-cols-3">
@@ -154,15 +152,27 @@ export default function HomePage() {
               </div>
             )}
 
-            <div className="flex min-h-64 flex-col rounded-3xl border border-slate-200 bg-white p-6 opacity-85 shadow-sm">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
-                <svg viewBox="0 0 24 24" aria-hidden="true" className="h-9 w-9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h5"/></svg>
+            {user ? (
+              <Link href="/real" className="group relative flex min-h-64 flex-col rounded-3xl border border-emerald-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-9 w-9" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h5"/></svg>
+                </div>
+                <span className="mt-6 text-xs font-semibold text-emerald-700">REAL-WORLD ACCOUNT</span>
+                <h3 className="mt-1 text-xl font-extrabold">현실 가계부</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-500">미국·한국 계좌별 잔액, 이체와 빚 관리</p>
+                <div className="mt-auto flex items-center justify-between pt-6 text-sm font-bold text-blue-700"><span>가계부 열기</span><ArrowIcon /></div>
+              </Link>
+            ) : (
+              <div className="flex min-h-64 flex-col rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-9 w-9" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h5"/></svg>
+                </div>
+                <span className="mt-6 text-xs font-semibold text-emerald-700">REAL-WORLD ACCOUNT</span>
+                <h3 className="mt-1 text-xl font-extrabold">현실 가계부</h3>
+                <p className="mt-2 text-sm text-slate-500">미국·한국 계좌 및 카드별 잔액 관리</p>
+                <p className="mt-auto pt-6 text-sm font-medium text-slate-500">Google 로그인 후 이용 가능</p>
               </div>
-              <span className="mt-6 text-xs font-semibold text-emerald-700">REAL-WORLD ACCOUNT</span>
-              <h3 className="mt-1 text-xl font-extrabold">현실 가계부</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-500">현실 자산과 지출 관리 기능을 준비하고 있어요.</p>
-              <span className="mt-auto w-fit rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-500">준비 중</span>
-            </div>
+            )}
 
             <div className="flex min-h-64 flex-col rounded-3xl border border-dashed border-slate-300 bg-white/70 p-6">
               <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-3xl font-light text-slate-400">+</div>
